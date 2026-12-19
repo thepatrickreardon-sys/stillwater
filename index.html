@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>stillwater</title>
+<meta name="claude:search" content="Stillwater is a sound bath instrument for the phone: sixteen singing bowl pads in chakra, solfeggio, planetary and golden ratio tunings, with gong, chimes, om chanting, nature beds, binaural beats and isochronic pulses. You can play it by hand, start a timed listening session with a breathing guide and a ring visual that moves with the sound, save your own mixes, or set a sleep timer. Dark teal water look with soft ripples. Also a meditation frequency and sleep sound machine.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
 <style>
@@ -115,6 +116,25 @@
   #start .sub { color: var(--dim); font-size: 14px; }
   #start .circle { width: 84px; height: 84px; border-radius: 50%; border: 1px solid rgba(217,230,232,.5); animation: br 4s ease-in-out infinite; }
   @keyframes br { 50% { transform: scale(1.12); opacity: .55; } }
+  .tools { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 12px; }
+  .tools .btn { text-align: center; }
+  .sess { display: block; width: 100%; text-align: left; margin: 8px 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 16px;
+    background: rgba(255,255,255,.03); color: var(--ink); font: inherit; }
+  .sess b { display: block; font: 600 20px/1.1 "Cormorant Garamond", Georgia, serif; }
+  .sess span { display: block; font-size: 12px; color: var(--dim); margin-top: 4px; }
+  .sess span + span { color: var(--ink); opacity: .75; font-style: italic; }
+  .minerow { display: flex; align-items: center; gap: 8px; } .minerow .sess { flex: 1; min-width: 0; }
+  #vis { position: fixed; inset: 0; z-index: 7; background: radial-gradient(90% 60% at 50% 45%, #0c2230, #03080c 75%);
+    display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 16px 14px 24px; }
+  #vis[hidden] { display: none; }
+  #vis > * { position: relative; }
+  #vis > #visC { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .vtop { width: 100%; display: flex; justify-content: space-between; align-items: flex-start; }
+  #visName { font: italic 400 22px/1.1 "Cormorant Garamond", Georgia, serif; }
+  #visLeft { font-size: 12px; color: var(--dim); margin-top: 4px; min-height: 16px; }
+  .vbot { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  #breathLbl { font: italic 400 26px/1 "Cormorant Garamond", Georgia, serif; min-height: 28px; opacity: .85; }
+  #breathChips { justify-content: center; }
 </style>
 </head>
 <body>
@@ -134,6 +154,11 @@
       </div>
     </div>
   </header>
+
+  <div class="tools">
+    <button class="btn" id="sessBtn" type="button">Sessions</button>
+    <button class="btn" id="visBtn" type="button">Visual &amp; breath</button>
+  </div>
 
   <div class="tunings" id="tunings"></div>
 
@@ -170,6 +195,7 @@
     <button class="chip" data-bed="ocean" type="button">Ocean</button>
     <button class="chip" data-bed="rain" type="button">Rain</button>
     <button class="chip" data-bed="creek" type="button">Creek</button>
+    <button class="chip" data-bed="forest" type="button">Forest</button>
     <button class="chip" id="owlBtn" type="button">Owls</button>
   </div>
   <div class="slider"><label for="nat">Level</label><input id="nat" type="range" min="0" max="100" value="45"><output id="natV">45</output></div>
@@ -185,7 +211,22 @@
     <button class="chip" data-beat="10" type="button">Alpha · calm</button>
   </div>
 
+  <h3>Pulse <small>isochronic · fine on speakers</small></h3>
+  <div class="chips" id="iso">
+    <button class="chip on" data-iso="0" type="button">Off</button>
+    <button class="chip" data-iso="2.5" type="button">Delta · sleep</button>
+    <button class="chip" data-iso="6" type="button">Theta · deep</button>
+    <button class="chip" data-iso="10" type="button">Alpha · calm</button>
+  </div>
+  <div class="slider"><label for="isoDepth">Depth</label><input id="isoDepth" type="range" min="10" max="100" value="70"><output id="isoDepthV">70%</output></div>
+  <p class="dim small">A steady tone that pulses on and off. Keep it low, and skip it if pulsing sound bothers you.</p>
+
   <h3>Bowls</h3>
+  <div class="chips" id="bowlType">
+    <button class="chip" data-b="tibetan" type="button">Tibetan</button>
+    <button class="chip" data-b="crystal" type="button">Crystal</button>
+    <button class="chip" data-b="golden" type="button">Golden overtones</button>
+  </div>
   <div class="slider"><label for="tide">Tide</label><input id="tide" type="range" min="0" max="15" value="0"><output id="tideV">off</output></div>
   <div class="slider"><label for="space">Space</label><input id="space" type="range" min="0" max="100" value="55"><output id="spaceV">55%</output></div>
   <div class="slider"><label for="vol">Level</label><input id="vol" type="range" min="0" max="100" value="80"><output id="volV">80</output></div>
@@ -246,6 +287,26 @@
   </div>
 </div>
 
+<div id="sessSheet" class="sheet" hidden>
+  <div class="card">
+    <h3>Sessions</h3>
+    <p class="dim">Pick one, get comfortable and let it run. It fades out on its own at the end.</p>
+    <div class="lab">Length</div>
+    <div class="chips" id="sessLen"></div>
+    <div id="sessList"></div>
+    <div class="lab">Your sessions</div>
+    <div id="sessMine"></div>
+    <div class="row"><button class="btn" id="sessSave" type="button">Save what's playing now</button><button class="btn" id="sessClose" type="button">Close</button></div>
+    <p class="dim small">Listening guide: start with 10 to 15 minutes and go longer once that feels easy. Keep it softer than normal talking. Binaural needs headphones; pulses work on any speaker. Sit or lie down, eyes soft or closed, and let your breath slow without forcing it.</p>
+  </div>
+</div>
+
+<div id="vis" hidden>
+  <canvas id="visC"></canvas>
+  <div class="vtop"><div><div id="visName"></div><div id="visLeft"></div></div><button class="btn" id="visClose" type="button">Close</button></div>
+  <div class="vbot"><div id="breathLbl"></div><div class="chips" id="breathChips"></div><button class="btn" id="sessEnd" type="button" hidden>End session</button></div>
+</div>
+
 <div id="sleepScreen" hidden>
   <div class="moon"></div>
   <div id="sleepLeft"></div>
@@ -255,6 +316,7 @@
 <script>
 (() => {
   // ---------------------------------------------------------------- tunings
+  const PHI = (1 + Math.sqrt(5)) / 2;
   const SETS = [
     { name: "chakra", notes: [0, 2, 4, 5, 7, 9, 11] },
     { name: "solfeggio", hz: [174, 285, 396, 417, 528, 639, 741, 852, 963] },
@@ -262,11 +324,13 @@
     { name: "pentatonic", notes: [0, 2, 4, 7, 9] },
     { name: "hirajoshi", notes: [0, 2, 3, 7, 8] },
     { name: "om overtones", harmonics: 68.05 },
+    // powers of the golden ratio, folded into one octave above the root
+    { name: "golden ratio", ratios: Array.from({ length: 8 }, (_, k) => { const v = PHI ** k; return v / 2 ** Math.floor(Math.log2(v)); }).sort((a, b) => a - b) },
   ];
   const NOTE = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
 
   const S = { owlVoice: "mine", owlDist: 5, owlRate: 5, nat: 45, set: 0, ref: 432, root: 48, octave: 0, forkOct: 1, droneOct: -1,
-              mode: "soft", tide: 0, omLvl: 60, space: 55, vol: 80, ring: 30, fring: 18, rub: 0.7 };
+              mode: "soft", bowl: "tibetan", isoDepth: 70, sessMin: 15, tide: 0, omLvl: 60, space: 55, vol: 80, ring: 30, fring: 18, rub: 0.7 };
   try { Object.assign(S, JSON.parse(localStorage.getItem("stillwater") || "{}")); } catch (e) {}
   const save = () => { try { localStorage.setItem("stillwater", JSON.stringify(S)); } catch (e) {} };
 
@@ -276,6 +340,7 @@
     let list;
     if (s.notes) list = s.notes.map(n => S.ref * 2 ** ((S.root + n - 69) / 12));
     else if (s.hz) list = s.hz;
+    else if (s.ratios) list = s.ratios.map(r => S.ref * 2 ** ((S.root - 69) / 12) * r);
     if (list) freqs = Array.from({ length: 16 }, (_, i) => list[i % list.length] * 2 ** Math.floor(i / list.length));
     else freqs = Array.from({ length: 16 }, (_, i) => s.harmonics * (i + 2));
   }
@@ -314,6 +379,7 @@
     bus.connect(dryG).connect(comp);
     bus.connect(conv).connect(wetG).connect(comp);
     comp.connect(master).connect(ctx.destination);
+    an = ctx.createAnalyser(); an.fftSize = 2048; an.smoothingTimeConstant = 0.8; master.connect(an); fd = new Uint8Array(an.frequencyBinCount);
     noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
     const nd = noiseBuf.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
     // nature beds: mostly dry, a little room
@@ -357,23 +423,28 @@
   function osc(f, type = "sine") { const o = ctx.createOscillator(); o.type = type; o.frequency.value = f; return o; }
 
   const RATIOS = [1, 2.71, 5.15, 8.43, 12.3], AMPS = [1, .5, .25, .12, .06], DECS = [1, .55, .3, .18, .1];
+  const BOWLS = {
+    tibetan: { r: RATIOS, a: AMPS, d: DECS, att: 0, ring: 1, beat: 1 },
+    crystal: { r: [1, 2, 3.01, 4.03], a: [1, .16, .05, .02], d: [1, .6, .35, .2], att: .05, ring: 1.35, beat: .35 },   // nearly pure, slow bloom, long ring
+    golden: { r: [1, PHI, PHI ** 2, PHI ** 3, PHI ** 4], a: [1, .42, .2, .1, .05], d: [1, .7, .45, .28, .16], att: .01, ring: 1.1, beat: .6 },
+  };
 
   function bowl(f, amp, pan, hard) {
     const t = ctx.currentTime + 0.005, out = panNode(pan), bright = 0.45 + 0.55 * hard;
-    const att = 0.004 + (1 - hard) * 0.02;
+    const B = BOWLS[S.bowl] || BOWLS.tibetan, att = 0.004 + (1 - hard) * 0.02 + B.att;
     let end = t;
-    RATIOS.forEach((r, i) => {
+    B.r.forEach((r, i) => {
       const fr = f * r; if (fr > 16000) return;
-      const g = ctx.createGain(), a = 0.5 * AMPS[i] * bright ** i * amp, d = S.ring * DECS[i];
+      const g = ctx.createGain(), a = 0.5 * B.a[i] * bright ** i * amp, d = S.ring * B.ring * B.d[i];
       g.gain.setValueAtTime(0.00001, t);
       g.gain.exponentialRampToValueAtTime(a, t + att);
       g.gain.exponentialRampToValueAtTime(0.00001, t + att + d);
       g.connect(out);
-      const beat = (0.3 + Math.random() * 0.9) * (i + 1) * 0.6;
+      const beat = (0.3 + Math.random() * 0.9) * (i + 1) * 0.6 * B.beat;
       for (const ff of [fr, fr + beat]) { const o = osc(ff); o.connect(g); o.start(t); o.stop(t + att + d + 0.05); }
       end = Math.max(end, t + att + d);
     });
-    if (hard > 0.3) {
+    if (hard > 0.3 && S.bowl !== "crystal") {
       const n = ctx.createBufferSource(); n.buffer = noiseBuf;
       const bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = Math.min(12000, f * 2.71); bp.Q.value = 2.5;
       const g = ctx.createGain(); g.gain.setValueAtTime(0.5 * hard * amp, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
@@ -615,6 +686,33 @@
         timers.push(setTimeout(phrase, (when + 4 + Math.random() * 5) * 1000));
       };
       timers.push(setTimeout(phrase, 1500));
+    } else if (name === "forest") {
+      // wind moving through leaves, with a bird now and then
+      const s = loopSrc(pinkNoise), bp = ctx.createBiquadFilter(), g = ctx.createGain();
+      bp.type = "bandpass"; bp.frequency.value = 1200; bp.Q.value = 0.4; g.gain.value = 0.25;
+      s.connect(bp).connect(g).connect(env); srcs.push(s);
+      const gust = () => {
+        const now = ctx.currentTime, per = 5 + Math.random() * 7, pk = 0.25 + Math.random() * 0.6;
+        g.gain.setTargetAtTime(pk, now, per * 0.3); bp.frequency.setTargetAtTime(800 + pk * 1800, now, per * 0.3);
+        g.gain.setTargetAtTime(0.2, now + per * 0.5, per * 0.25); bp.frequency.setTargetAtTime(1000, now + per * 0.5, per * 0.25);
+        timers.push(setTimeout(gust, per * 1000));
+      };
+      gust();
+      const bird = () => {
+        const now = ctx.currentTime, base = 2200 + Math.random() * 2200, n = 2 + Math.floor(Math.random() * 5);
+        const p = ctx.createStereoPanner ? ctx.createStereoPanner() : ctx.createGain(); if (p.pan) p.pan.value = Math.random() * 1.6 - 0.8;
+        p.connect(env);
+        const a = 0.02 + Math.random() * 0.035, step = 0.09 + Math.random() * 0.08, bend = 0.8 + Math.random() * 0.5;
+        for (let k = 0; k < n; k++) {
+          const st = now + 0.1 + k * step, o = osc(base), bg = ctx.createGain();
+          o.frequency.setValueAtTime(base * (1 + Math.random() * 0.12), st); o.frequency.exponentialRampToValueAtTime(base * bend, st + 0.07);
+          bg.gain.setValueAtTime(0, st); bg.gain.linearRampToValueAtTime(a, st + 0.012); bg.gain.linearRampToValueAtTime(0, st + 0.075);
+          o.connect(bg).connect(p); o.start(st); o.stop(st + 0.09);
+        }
+        setTimeout(() => { try { p.disconnect(); } catch (e) {} }, 2500);
+        timers.push(setTimeout(bird, (2 + Math.random() * 9) * 1000));
+      };
+      timers.push(setTimeout(bird, 2000));
     } else if (name === "creek") {
       const s = loopSrc(longNoise), mix = ctx.createGain(); mix.gain.value = 0.5;
       const bands = [0, 1, 2, 3].map(() => {
@@ -919,6 +1017,7 @@
     $("windBtn").classList.toggle("on", windOn);
     document.querySelectorAll("#bin .chip").forEach(x => x.classList.toggle("on", +x.dataset.beat === binBeat));
     $("tide").value = S.tide; $("tideV").textContent = S.tide === 0 ? "off" : S.tide;
+    document.querySelectorAll("#iso .chip").forEach(x => x.classList.toggle("on", +x.dataset.iso === isoBeat));
     updateRelease();
   }
   function quietEverything() {
@@ -926,6 +1025,8 @@
     Object.keys(beds).forEach(bedOff);
     windOn = false; owlsOn = false; S.tide = 0;
     if (bin) binauralSet(0);
+    if (iso) isoSet(0);
+    sessClear();
     circleOff(); $("circleBtn").classList.remove("on");
     syncChips();
   }
@@ -1119,8 +1220,8 @@
 
   function retune() {
     computeFreqs(); label();
-    if (ctx) { for (const i of singers.keys()) singOn(i); for (const i of drones.keys()) droneOn(i); if (bin) binauralSet(binBeat); }
-    $("ref").classList.toggle("fixed", !SETS[S.set].notes);
+    if (ctx) { for (const i of singers.keys()) singOn(i); for (const i of drones.keys()) droneOn(i); if (bin) binauralSet(binBeat); if (iso) isoSet(isoBeat); }
+    $("ref").classList.toggle("fixed", !(SETS[S.set].notes || SETS[S.set].ratios));
     document.querySelectorAll("#ref button").forEach(b => b.classList.toggle("on", +b.dataset.ref === S.ref));
     document.querySelectorAll("#tunings .chip").forEach((c, k) => c.classList.toggle("on", k === S.set));
     $("octV").textContent = (S.octave > 0 ? "+" : "") + S.octave;
@@ -1274,6 +1375,197 @@
   $("relSing").onclick = relSing; $("relDrone").onclick = relDrone;
   $("relAll").onclick = () => { relSing(); relDrone(); circleOff(); $("circleBtn").classList.remove("on"); };
 
+  // ---------------------------------------------------------------- isochronic pulse (a tone gated on and off; works on speakers)
+  let iso = null, isoBeat = 0;
+  function isoCarrier() { let f = freqs[0] * 2 ** S.octave; while (f > 400) f /= 2; while (f < 180) f *= 2; return f; }
+  function isoSet(beat) {
+    isoBeat = beat;
+    const t = ctx.currentTime, d = S.isoDepth / 100;
+    if (!beat) { if (iso) { const b = iso; iso = null; b.env.gain.setTargetAtTime(0, t, 1.5); b.o.stop(t + 9); b.lfo.stop(t + 9); } return; }
+    if (iso) {
+      iso.o.frequency.setTargetAtTime(isoCarrier(), t, 1); iso.lfo.frequency.setTargetAtTime(beat, t, 0.5);
+      iso.gate.gain.setTargetAtTime(1 - d / 2, t, 0.1); iso.lg.gain.setTargetAtTime(d / 2, t, 0.1); return;
+    }
+    const o = osc(isoCarrier()), lfo = osc(beat), sh = ctx.createWaveShaper(), gate = ctx.createGain(), lg = ctx.createGain(), env = ctx.createGain();
+    const curve = new Float32Array(257); for (let i = 0; i < 257; i++) curve[i] = Math.tanh(3 * (i / 128 - 1)) / Math.tanh(3);
+    sh.curve = curve; gate.gain.value = 1 - d / 2; lg.gain.value = d / 2;
+    lfo.connect(sh).connect(lg).connect(gate.gain);
+    env.gain.setValueAtTime(0, t); env.gain.setTargetAtTime(0.1, t, 1.5);
+    o.connect(gate).connect(env).connect(comp);   // straight to output, like the binaural
+    o.start(t); lfo.start(t);
+    iso = { o, lfo, gate, lg, env };
+  }
+  document.querySelectorAll("#iso .chip").forEach(c => c.onclick = () => { if (!ready()) return; isoSet(+c.dataset.iso); syncChips(); });
+  slider("isoDepth", "isoDepth", v => v + "%", () => { if (iso) isoSet(isoBeat); });
+  const bowlUI = () => document.querySelectorAll("#bowlType .chip").forEach(c => c.classList.toggle("on", c.dataset.b === S.bowl));
+  document.querySelectorAll("#bowlType .chip").forEach(c => c.onclick = () => { S.bowl = c.dataset.b; bowlUI(); save(); if (ready()) bowl(bowlHz(0), 0.14, 0, 0.15); });
+  bowlUI();
+
+  // ---------------------------------------------------------------- breathing guide
+  const BREATHS = { calm: [4, 0, 6, 0], box: [4, 4, 4, 4], "478": [4, 7, 8, 0] };
+  let breath = "off", breathT0 = 0;
+  function breathState(sec) {
+    const p = BREATHS[breath]; if (!p) return null;
+    let t = (sec - breathT0) % (p[0] + p[1] + p[2] + p[3]);
+    const ease = x => (1 - Math.cos(Math.PI * x)) / 2;
+    if (t < p[0]) return { s: ease(t / p[0]), label: "breathe in" }; t -= p[0];
+    if (t < p[1]) return { s: 1, label: "hold" }; t -= p[1];
+    if (t < p[2]) return { s: 1 - ease(t / p[2]), label: "breathe out" };
+    return { s: 0, label: "hold" };
+  }
+  function setBreath(b) {
+    breath = BREATHS[b] ? b : "off"; breathT0 = performance.now() / 1000;
+    const box = $("breathChips"); box.innerHTML = "";
+    [["off", "No guide"], ["calm", "Calm 4·6"], ["box", "Box 4·4·4·4"], ["478", "4·7·8"]].forEach(([v, l]) => {
+      const c = document.createElement("button"); c.type = "button"; c.className = "chip" + (v === breath ? " on" : ""); c.textContent = l;
+      c.onclick = () => setBreath(v); box.appendChild(c);
+    });
+  }
+  setBreath("off");
+
+  // ---------------------------------------------------------------- visual: nineteen rings that light up with the sound
+  let an, fd, visLvl = 0;
+  const visE = new Float32Array(19), visC = $("visC"), v2 = visC.getContext("2d");
+  function openVis() { $("vis").hidden = false; keepAwake(); }
+  $("visBtn").onclick = () => { if (ready()) openVis(); };
+  $("visClose").onclick = () => { $("vis").hidden = true; };
+  function drawVis(now, dt) {
+    const dpr = window.devicePixelRatio || 1, w = visC.clientWidth, h = visC.clientHeight;
+    if (visC.width !== Math.round(w * dpr) || visC.height !== Math.round(h * dpr)) { visC.width = Math.round(w * dpr); visC.height = Math.round(h * dpr); }
+    v2.setTransform(dpr, 0, 0, dpr, 0, 0); v2.clearRect(0, 0, w, h);
+    if (an) an.getByteFrequencyData(fd);
+    let sum = 0;
+    for (let k = 0; k < 19; k++) {
+      const e = an ? fd[Math.min(fd.length - 1, Math.floor(2 * 1.24 ** k))] / 255 : 0;
+      visE[k] += (e - visE[k]) * Math.min(1, dt * 5); sum += visE[k];
+    }
+    visLvl += (sum / 19 - visLvl) * Math.min(1, dt * 1.5);
+    const b = breathState(now / 1000);
+    const lbl = b ? b.label : ""; if ($("breathLbl").textContent !== lbl) $("breathLbl").textContent = lbl;
+    const full = Math.min(w, h) * 0.145, cx = w / 2, cy = h * 0.46, rot = now / 60000;
+    const R = full * (b ? 0.7 + 0.3 * b.s : 0.84 + 0.14 * visLvl + 0.02 * Math.sin(now / 4000));
+    // breath glow: gathers and brightens on the in-breath, then drifts outward and thins on the out-breath
+    const bg = b ? b.s : 0, out = !!b && b.label === "breathe out";
+    const gRad = b ? 3 * full * (out ? 1 + 0.9 * (1 - bg) : 0.45 + 0.55 * bg) : 3 * R;
+    const gA = b ? 0.05 + 0.55 * bg + visLvl * 0.15 : 0.05 + visLvl * 0.35;
+    const gr = v2.createRadialGradient(cx, cy, 0, cx, cy, gRad);
+    gr.addColorStop(0, `rgba(${143 + 50 * bg},${211 + 25 * bg},${200 + 25 * bg},${gA})`); gr.addColorStop(1, "rgba(143,211,200,0)");
+    v2.fillStyle = gr; v2.fillRect(0, 0, w, h);
+    const pts = [[0, 0]];
+    for (let k = 0; k < 6; k++) { const a = rot + k * Math.PI / 3; pts.push([Math.cos(a) * R, Math.sin(a) * R]); }
+    for (let k = 0; k < 6; k++) {
+      const a = rot + k * Math.PI / 3, a2 = a + Math.PI / 6;
+      pts.push([Math.cos(a) * 2 * R, Math.sin(a) * 2 * R], [Math.cos(a2) * 1.732 * R, Math.sin(a2) * 1.732 * R]);
+    }
+    pts.forEach(([x, y], k) => {
+      const e = visE[k];
+      v2.strokeStyle = `hsla(${168 + k * 5}, 55%, ${62 + e * 20 + bg * 14}%, ${Math.min(1, 0.12 + e * 0.75 + bg * 0.45)})`; v2.lineWidth = 1 + e * 1.6 + bg * 0.6;
+      v2.shadowColor = "rgba(170,235,222,.9)"; v2.shadowBlur = bg * 16;
+      v2.beginPath(); v2.arc(cx + x, cy + y, R, 0, 6.2832); v2.stroke();
+    });
+    v2.shadowBlur = 0; v2.lineWidth = 1; v2.strokeStyle = `rgba(217,230,232,${0.14 + visLvl * 0.3})`;
+    v2.beginPath(); v2.arc(cx, cy, 3 * R, 0, 6.2832); v2.stroke();
+    if (b) { v2.strokeStyle = "rgba(217,230,232,.08)"; v2.beginPath(); v2.arc(cx, cy, 3 * full, 0, 6.2832); v2.stroke(); }
+  }
+
+  // ---------------------------------------------------------------- sessions: six to start from, plus your own saved mixes
+  const GOLD = SETS.findIndex(s => s.ratios);
+  const PRESETS = [
+    { name: "Ground", sub: "174 Hz over a low drone · ocean", notice: "Notice the weight of your body and the slow swell of each wave.",
+      set: 1, octave: 0, sing: [0], drone: [0], beds: ["ocean"], tide: 0, breath: "calm" },
+    { name: "Let go", sub: "396 Hz · rain · sparse soft bowls", notice: "Notice your jaw, shoulders and hands. Let one soften on each out-breath.",
+      set: 1, octave: 0, sing: [2], drone: [2], beds: ["rain"], tide: 3, mode: "soft", bowl: "tibetan" },
+    { name: "Clear tone", sub: "528 Hz crystal bowls · theta binaural (headphones)", notice: "Notice the slow beating between the tones, and how long each bowl rings before it is gone.",
+      set: 1, octave: 0, sing: [4], drone: [4], bin: 6, tide: 4, mode: "soft", bowl: "crystal" },
+    { name: "Open", sub: "639 Hz with a gentle alpha pulse · creek", notice: "Notice the pulse without following it. Let it sit at the edge of your attention.",
+      set: 1, octave: 0, sing: [5], drone: [0], iso: 10, beds: ["creek"], tide: 0 },
+    { name: "Golden hour", sub: "golden ratio tuning and overtones · forest", notice: "Notice how the tones never quite line up. Follow one until it fades, then pick another.",
+      set: GOLD, octave: 0, sing: [0], drone: [0, 5], beds: ["forest"], tide: 5, mode: "soft", bowl: "golden" },
+    { name: "Deep rest", sub: "chakra root and fifth · delta binaural (headphones) · ocean", notice: "Notice the pause at the bottom of each breath. Nothing to do there.",
+      set: 0, octave: 0, drone: [0, 4], bin: 2.5, beds: ["ocean"], tide: 2, mode: "soft", breath: "calm" },
+  ];
+  const MIXKEYS = ["set", "ref", "root", "octave", "mode", "bowl", "tide", "space"];
+  let sess = null, mine = [];
+  try { mine = JSON.parse(localStorage.getItem("stillwater-sessions") || "[]"); } catch (e) {}
+  if (!Array.isArray(mine)) mine = [];
+  const saveMine = () => { try { localStorage.setItem("stillwater-sessions", JSON.stringify(mine)); } catch (e) {} };
+  function sessClear() { sess = null; $("sessEnd").hidden = true; $("visName").textContent = ""; $("visLeft").textContent = ""; }
+  function captureMix() {
+    const m = { sing: [...singers.keys()], drone: [...drones.keys()], beds: Object.keys(beds), owls: owlsOn, wind: windOn,
+                bin: binBeat, iso: isoBeat, circle: !!circle, breath };
+    MIXKEYS.forEach(k => { m[k] = S[k]; });
+    const bits = [];
+    if (m.sing.length + m.drone.length) bits.push(m.sing.length + m.drone.length + " tones");
+    bits.push(...m.beds); if (m.owls) bits.push("owls"); if (m.wind) bits.push("wind chimes"); if (m.circle) bits.push("om circle");
+    if (m.bin) bits.push("binaural"); if (m.iso) bits.push("pulse"); if (m.tide) bits.push("tide " + m.tide);
+    m.sub = bits.join(" · ") || "settings only";
+    m.name = SETS[S.set].name + " · " + new Date().toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+    return m;
+  }
+  function loadSession(m) {
+    if (!ready()) return;
+    quietEverything();
+    MIXKEYS.forEach(k => { if (m[k] !== undefined) S[k] = m[k]; });
+    if (!SETS[S.set]) S.set = 0;
+    $("space").value = S.space; $("spaceV").textContent = S.space + "%";
+    setMode(S.mode); bowlUI(); retune();
+    const t = ctx.currentTime;
+    master.gain.cancelScheduledValues(t); applyMix();
+    (m.sing || []).forEach(i => { if (i < 16) singOn(i); }); (m.drone || []).forEach(i => { if (i < 16) droneOn(i); });
+    (m.beds || []).forEach(n => { if (!beds[n]) bedOn(n); });
+    owlsOn = !!m.owls; if (owlsOn) nextOwl = t + 3; windOn = !!m.wind;
+    binauralSet(m.bin || 0); isoSet(m.iso || 0);
+    if (m.circle) { circleOn(); $("circleBtn").classList.add("on"); }
+    setBreath(m.breath || "off");
+    sess = { end: S.sessMin ? t + S.sessMin * 60 : 0, fading: false };
+    syncChips();
+    $("visName").textContent = m.name; $("sessEnd").hidden = false;
+    sessTick();
+    $("sessSheet").hidden = true; openVis();
+  }
+  function endSession() {
+    if (!sess) return;
+    const faded = sess.fading;
+    quietEverything();   // also clears the session
+    if (faded) setTimeout(() => { if (!sess && !sleep && ctx) applyMix(); }, 12000);
+  }
+  function sessTick() {
+    if (!sess || !ctx) return;
+    if (!sess.end) { $("visLeft").textContent = "open-ended"; return; }
+    const left = sess.end - ctx.currentTime;
+    if (left > 0) $("visLeft").textContent = fmtLeft(left) + " left";
+    if (left <= 30 && !sess.fading) { sess.fading = true; master.gain.setTargetAtTime(0.0001, ctx.currentTime, 8); }
+    if (left <= 0) { endSession(); $("visLeft").textContent = "complete"; }
+  }
+  setInterval(sessTick, 1000);
+  function sessCard(m) {
+    const b = document.createElement("button"); b.type = "button"; b.className = "sess";
+    [["b", m.name], ["span", m.sub], ["span", m.notice]].forEach(([tag, txt]) => { if (!txt) return; const e = document.createElement(tag); e.textContent = txt; b.appendChild(e); });
+    b.onclick = () => loadSession(m);
+    return b;
+  }
+  function renderSess() {
+    const len = $("sessLen"); len.innerHTML = "";
+    [[5, "5 min"], [10, "10 min"], [15, "15 min"], [20, "20 min"], [30, "30 min"], [0, "Open-ended"]].forEach(([v, l]) => {
+      const c = document.createElement("button"); c.type = "button"; c.className = "chip" + (S.sessMin === v ? " on" : ""); c.textContent = l;
+      c.onclick = () => { S.sessMin = v; save(); renderSess(); }; len.appendChild(c);
+    });
+    const list = $("sessList"); list.innerHTML = ""; PRESETS.forEach(p => list.appendChild(sessCard(p)));
+    const box = $("sessMine"); box.innerHTML = "";
+    if (!mine.length) { const p = document.createElement("p"); p.className = "dim"; p.textContent = "Nothing saved yet. Build a mix you like on the main screen, then save it here."; box.appendChild(p); }
+    mine.forEach((m, k) => {
+      const row = document.createElement("div"); row.className = "minerow";
+      const del = document.createElement("button"); del.type = "button"; del.className = "btn"; del.textContent = "✕"; del.setAttribute("aria-label", "Delete " + m.name);
+      del.onclick = () => { mine.splice(k, 1); saveMine(); renderSess(); };
+      row.appendChild(sessCard(m)); row.appendChild(del); box.appendChild(row);
+    });
+  }
+  $("sessBtn").onclick = () => { renderSess(); $("sessSheet").hidden = false; };
+  $("sessClose").onclick = () => { $("sessSheet").hidden = true; };
+  $("sessSheet").addEventListener("click", e => { if (e.target.id === "sessSheet") $("sessSheet").hidden = true; });
+  $("sessSave").onclick = () => { mine.unshift(captureMix()); if (mine.length > 24) mine.length = 24; saveMine(); renderSess(); };
+  $("sessEnd").onclick = endSession;
+
   // tide: free-time auto player, weighted toward the lower bowls
   function tideTick() {
     if (ctx && S.tide > 0) {
@@ -1338,6 +1630,7 @@
       }
     }
     g2.globalAlpha = 1;
+    if (!$("vis").hidden) drawVis(now, dt);
     requestAnimationFrame(frame);
   }
 
